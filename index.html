@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sonrisa Sana — Prototipo Web Interactivo (Metodología Ágil SCRUM)</title>
+<style>
+  :root {
+    --navy: #1b365d;
+    --dark-navy: #0f2342;
+    --red: #c8102e;
+    --teal: #0f766e;
+    --blue: #1d4ed8;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+
+  /* LOGIN SCREEN */
+  .login-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--dark-navy) 0%, var(--navy) 60%, var(--teal) 100%);
+    padding: 20px;
+  }
+  .login-card {
+    background: var(--card); width: 100%; max-width: 440px; border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3); overflow: hidden;
+  }
+  .login-hdr {
+    background: var(--navy); color: #fff; padding: 24px; text-align: center;
+    border-bottom: 4px solid var(--red);
+  }
+  .login-hdr h1 { margin: 0; font-size: 22px; }
+  .login-hdr p { margin: 6px 0 0; font-size: 13px; color: #cbd5e1; }
+  .login-body { padding: 24px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--navy); }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 6px;
+    font-size: 14px; outline: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--blue); }
+  .btn {
+    display: inline-block; padding: 10px 16px; border: none; border-radius: 6px;
+    font-size: 14px; font-weight: 700; cursor: pointer; text-align: center;
+  }
+  .btn-primary { background: var(--navy); color: #fff; width: 100%; }
+  .btn-primary:hover { background: var(--dark-navy); }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .alert { padding: 10px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; margin-bottom: 12px; display: none; }
+  .alert-err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .alert-ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+  .quick-roles { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .quick-roles p { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 8px; }
+  .role-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .role-pill {
+    background: #e2e8f0; color: var(--navy); border: none; padding: 6px 10px;
+    border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .role-pill:hover { background: var(--navy); color: #fff; }
+
+  /* APP SHELL */
+  .app-shell { display: none; min-height: 100vh; }
+  .sidebar {
+    width: 250px; background: var(--dark-navy); color: #fff; display: flex;
+    flex-direction: column; flex-shrink: 0;
+  }
+  .sidebar-brand {
+    padding: 20px; font-size: 18px; font-weight: 800; border-bottom: 3px solid var(--red);
+  }
+  .sidebar-brand span { display: block; font-size: 11px; color: #93c5fd; font-weight: 600; margin-top: 3px; }
+  .nav-list { list-style: none; padding: 12px 0; margin: 0; flex: 1; }
+  .nav-item {
+    padding: 12px 20px; cursor: pointer; font-size: 14px; font-weight: 600;
+    color: #cbd5e1; border-left: 4px solid transparent;
+  }
+  .nav-item:hover, .nav-item.active { background: var(--navy); color: #fff; border-left-color: var(--red); }
+  .sidebar-foot { padding: 16px; border-top: 1px solid #1e3a8a; font-size: 12px; }
+
+  .main-area { flex: 1; display: flex; flex-direction: column; }
+  .topbar {
+    background: var(--card); padding: 14px 24px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .topbar h2 { margin: 0; font-size: 18px; color: var(--navy); }
+  .content { padding: 24px; flex: 1; overflow-y: auto; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); margin-bottom: 20px;
+  }
+  .card h3 { margin: 0 0 12px; font-size: 16px; color: var(--navy); border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 8px 10px; }
+  td { border-bottom: 1px solid var(--border); padding: 8px 10px; }
+  .badge {
+    display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700;
+  }
+  .b-pendiente { background: #fef3c7; color: #92400e; }
+  .b-confirmada { background: #dcfce7; color: #166534; }
+  .b-espera { background: #dbeafe; color: #1e40af; }
+  .b-atendida { background: #f1f5f9; color: #334155; }
+  .b-cancelada { background: #fee2e2; color: #991b1b; }
+
+  /* ODONTOGRAMA */
+  .odonto-arch { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 10px 0; }
+  .odonto-sep { width: 2px; background: #cbd5e1; margin: 0 4px; align-self: stretch; }
+  .tooth {
+    width: 44px; padding: 4px 2px; border: 2px solid #cbd5e1; border-radius: 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; cursor: pointer; background: #fff;
+    transition: transform 0.1s, border-color 0.15s;
+  }
+  .tooth:hover { transform: translateY(-2px); border-color: var(--navy); }
+  .tooth svg { width: 32px; height: 38px; display: block; }
+  .tooth .tooth-fill { fill: #f8fafc; stroke: var(--navy); stroke-width: 1.6; }
+  .tooth.caries { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+  .tooth.caries .tooth-fill { fill: #fecaca; stroke: #dc2626; }
+  .tooth.obturacion { background: #dbeafe; border-color: #2563eb; color: #1e40af; }
+  .tooth.obturacion .tooth-fill { fill: #bfdbfe; stroke: #2563eb; }
+  .tooth.corona { background: #fef9c3; border-color: #ca8a04; color: #854d0e; }
+  .tooth.corona .tooth-fill { fill: #fef08a; stroke: #ca8a04; }
+  .tooth.extraccion { background: #1e293b; border-color: #000; color: #fff; }
+  .tooth.extraccion .tooth-fill { fill: #334155; stroke: #94a3b8; }
+
+  .timer-box {
+    background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af;
+    padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 700; margin-bottom: 12px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== 1. LOGIN & RBAC ==================== -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="login-hdr">
+      <h1>Clínica «Sonrisa Sana»</h1>
+      <p>Sistema de Gestión Clínica Odontológica — Prototipo Web</p>
+    </div>
+    <div class="login-body">
+      <div id="loginAlert" class="alert"></div>
+      <div class="form-group">
+        <label>RUT o Correo Electrónico</label>
+        <input type="text" id="loginUser" value="admin@sonrisasana.cl" placeholder="Ej: 12.345.678-9 o correo@sonrisasana.cl">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="loginPass" value="123456" placeholder="••••••••">
+      </div>
+      <p style="font-size:12px; color:var(--teal); font-weight:700; margin:0 0 10px;">Usuario Demo (Acceso Total): admin@sonrisasana.cl / Clave: 123456</p>
+      <button id="btn-login" class="btn btn-primary" onclick="attemptLogin()">Iniciar Sesión</button>
+      <div style="text-align:right; margin-top:8px;">
+        <a href="#" onclick="alert('Se ha enviado un enlace de recuperación a su correo registrado.'); return false;" style="font-size:12px; color:var(--blue); font-weight:600;">¿Olvidaste tu contraseña?</a>
+      </div>
+
+      <div class="quick-roles">
+        <p>Acceso rápido de demostración (RBAC):</p>
+        <div class="role-pills">
+          <button class="role-pill" onclick="quickLogin('SuperDemo')" style="background:var(--teal);color:#fff;">Ver Todo (Demo)</button>
+          <button class="role-pill" onclick="quickLogin('Paciente')">Paciente</button>
+          <button class="role-pill" onclick="quickLogin('Secretaria')">Secretaria</button>
+          <button class="role-pill" onclick="quickLogin('Odontologo')">Odontólogo</button>
+          <button class="role-pill" onclick="quickLogin('Administrador')">Administrador</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. APP SHELL ==================== -->
+<div id="appShell" class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      Sonrisa Sana
+      <span id="roleLabel">Rol: Paciente</span>
+    </div>
+    <ul class="nav-list" id="navList"></ul>
+    <div class="sidebar-foot">
+      <button class="btn btn-red btn-sm" style="width:100%;" onclick="logout()">Cerrar Sesión</button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <h2 id="pageTitle">Panel Principal</h2>
+      <div style="font-size:13px; font-weight:700; color:var(--teal);" id="userBadge">Usuario Activo</div>
+    </header>
+    <main class="content" id="mainContent"></main>
+  </div>
+</div>
+
+<script>
+// ==================== HELPERS ====================
+function formatDateCL(str) {
+  if (!str) return '';
+  const m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}${m[4]}` : str;
+}
+
+// ==================== STATE & DATA ====================
+let currentRole = null;
+let failedAttempts = 0;
+let lockTimer = null;
+
+let appointments = [
+  { id: 101, fecha: "2026-12-09", hora: "09:00", paciente: "María González", rut: "18.456.789-2", especialidad: "Endodoncia", odontologo: "Dr. Carlos Pérez", box: "Box 1", estado: "Confirmada", token: "TK-9921" },
+  { id: 102, fecha: "2026-12-09", hora: "10:00", paciente: "Juan Soto", rut: "15.234.567-8", especialidad: "Ortodoncia", odontologo: "Dra. Ana Rojas", box: "Box 2", estado: "En espera", token: "TK-8834" },
+  { id: 103, fecha: "2026-12-09", hora: "11:00", paciente: "Lucía Muñoz", rut: "19.876.543-K", especialidad: "Odontopediatría", odontologo: "Dr. Carlos Pérez", box: "Box 1", estado: "Pendiente", token: "TK-7745" },
+  { id: 104, fecha: "2026-12-09", hora: "11:30", paciente: "Pedro Ramírez", rut: "16.543.210-4", especialidad: "Ortodoncia", odontologo: "Dra. Ana Rojas", box: "Box 2", estado: "Confirmada", token: "TK-6612" }
+];
+
+let auditLogs = [
+  { id: "AUD-00101", fecha: "2026-12-08 18:10:12", usuario: "Dr. Carlos Pérez", modulo: "Ficha Clínica", accion: "Consulta historial Paciente 18.456.789-2", ip: "192.168.1.24", antes: { acceso: "sin_registro" }, despues: { rut_consultado: "18.456.789-2", vista: "Historial Clínico" } },
+  { id: "AUD-00102", fecha: "2026-12-08 18:22:45", usuario: "Secretaria Recepción", modulo: "Agenda", accion: "Cambio de estado cita #102 a En espera", ip: "192.168.1.15", antes: { cita_id: 102, estado: "Confirmada" }, despues: { cita_id: 102, estado: "En espera" } },
+  { id: "AUD-00103", fecha: "2026-12-09 09:05:33", usuario: "Danae Sepúlveda (Administrador)", modulo: "Usuarios RBAC", accion: "Creación de usuario RBAC para Dra. Ana Rojas", ip: "192.168.1.10", antes: null, despues: { rut: "15.888.999-1", rol: "Odontólogo", estado: "Activo" } },
+  { id: "AUD-00104", fecha: "2026-12-09 10:15:00", usuario: "Sistema (Cron)", modulo: "Agenda", accion: "Liberación automática de bloqueo de horario (5 min)", ip: "127.0.0.1", antes: { bloque: "10:30", estado: "Bloqueo preventivo" }, despues: { bloque: "10:30", estado: "Disponible" } },
+  { id: "AUD-00105", fecha: "2026-12-09 11:42:19", usuario: "Desconocido (19.111.222-3)", modulo: "Autenticación", accion: "Intento de acceso denegado en Login (credenciales inválidas)", ip: "190.161.44.82", antes: { intentos_fallidos: 2 }, despues: { intentos_fallidos: 3, resultado: "401 Unauthorized" } },
+  { id: "AUD-00106", fecha: "2026-12-09 12:15:08", usuario: "Dra. Ana Rojas", modulo: "Agenda", accion: "Atención clínica iniciada para Juan Soto (Box 2)", ip: "192.168.1.28", antes: { estado: "En espera" }, despues: { estado: "Atendido" } },
+  { id: "AUD-00107", fecha: "2026-12-09 12:45:22", usuario: "Dra. Ana Rojas", modulo: "Agenda", accion: "Cita de Estefanía Antilao marcada como Atendido (Box 2)", ip: "192.168.1.28", antes: { estado: "Confirmada" }, despues: { estado: "Atendido" } }
+];
+
+let evolutions = [
+  { fecha: "2026-11-15", odontologo: "Dr. Carlos Pérez", diagnostico: "Caries dentinaria profunda pieza 16", procedimiento: "Endodoncia unirradicular" },
+  { fecha: "2026-12-01", odontologo: "Dr. Carlos Pérez", diagnostico: "Control post-endodoncia sin sintomatología", procedimiento: "Obturación definitiva resina" },
+  { paciente: "Juan Soto", fecha: "2026-12-05", odontologo: "Dra. Ana Rojas", diagnostico: "Apiñamiento dental moderado", procedimiento: "Instalación de brackets" },
+  { paciente: "Estefanía Antilao", fecha: "2026-12-09", odontologo: "Dra. Ana Rojas", diagnostico: "Control de ortodoncia", procedimiento: "Ajuste de arco y ligaduras" }
+];
+
+let toothStates = {}; // {16: 'obturacion', 24: 'caries'}
+let docBlocks = [
+  { recurso: "Dra. Ana Rojas", fecha: "2026-12-10", hora: "15:00 - 18:00", motivo: "Capacitación clínica" }
+];
+let boxBlocks = [
+  { recurso: "Box 3", fecha: "2026-12-10", hora: "08:30 - 10:00", motivo: "Mantención preventiva" }
+];
+let receptionPatients = [];
+let editingPatientIdx = null;
+let fichaDrafts = {};
+
+function saveState() {
+  try {
+    localStorage.setItem('sonrisaSanaData', JSON.stringify({
+      appointments, evolutions, toothStates, docBlocks, boxBlocks, receptionPatients, auditLogs
+    }));
+  } catch (e) {}
+}
+
+(function loadState() {
+  try {
+    const raw = localStorage.getItem('sonrisaSanaData');
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.appointments) appointments = d.appointments;
+    if (d.evolutions) {
+      evolutions = d.evolutions;
+      if (!evolutions.some(e => e.odontologo === 'Dra. Ana Rojas')) {
+        evolutions.push({ paciente: "Juan Soto", fecha: "2026-12-05", odontologo: "Dra. Ana Rojas", diagnostico: "Apiñamiento dental moderado", procedimiento: "Instalación de brackets" });
+      }
+      appointments.forEach(a => {
+        if (a.estado === 'Atendido' && !evolutions.some(e => e.paciente === a.paciente && e.odontologo === a.odontologo)) {
+          evolutions.push({
+            paciente: a.paciente,
+            fecha: a.fecha || '2026-12-09',
+            odontologo: a.odontologo,
+            diagnostico: 'Atención clínica finalizada',
+            procedimiento: a.especialidad || 'Control odontológico'
+          });
+        }
+      });
+    }
+    if (d.toothStates) toothStates = d.toothStates;
+    if (d.docBlocks) docBlocks = d.docBlocks;
+    if (d.boxBlocks) boxBlocks = d.boxBlocks;
+    if (d.receptionPatients) receptionPatients = d.receptionPatients;
+    if (d.auditLogs) {
+      auditLogs = d.auditLogs;
+      if (!auditLogs.some(l => l.accion && l.accion.includes('Estefanía Antilao'))) {
+        auditLogs.unshift({ id: "AUD-00107", fecha: "2026-12-09 12:45:22", usuario: "Dra. Ana Rojas", modulo: "Agenda", accion: "Cita de Estefanía Antilao marcada como Atendido (Box 2)", ip: "192.168.1.28", antes: { estado: "Confirmada" }, despues: { estado: "Atendido" } });
+      }
+    }
+  } catch (e) {}
+})();
+
+// ==================== VALIDATION: RUT MODULO 11 ====================
+function validarRut(rut) {
+  const clean = rut.replace(/[^0-9kK]/g, '').toUpperCase();
+  if (clean.length < 8) return false;
+  const body = clean.slice(0, -1);
+  const dv = clean.slice(-1);
+  let sum = 0, mul = 2;
+  for (let i = body.length - 1; i >= 0; i--) {
+    sum += parseInt(body[i], 10) * mul;
+    mul = mul === 7 ? 2 : mul + 1;
+  }
+  const res = 11 - (sum % 11);
+  const expected = res === 11 ? '0' : res === 10 ? 'K' : String(res);
+  return dv === expected;
+}
+
+// ==================== LOGIN LOGIC ====================
+function showLoginAlert(msg, ok) {
+  const el = document.getElementById('loginAlert');
+  el.style.display = 'block';
+  el.className = 'alert ' + (ok ? 'alert-ok' : 'alert-err');
+  el.textContent = msg;
+}
+
+function attemptLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if (u === 'admin@sonrisasana.cl' && p === '123456') {
+    failedAttempts = 0;
+    showLoginAlert('Inicio de sesión correcto. Redirigiendo...', true);
+    setTimeout(() => enterApp('SuperDemo'), 500);
+  } else {
+    failedAttempts++;
+    showLoginAlert(`Credenciales inválidas. Intento ${failedAttempts}/5.`, false);
+    if (failedAttempts >= 5) {
+      const btn = document.getElementById('btn-login');
+      if (btn) btn.disabled = true;
+      auditLogs.unshift({
+        id: 'AUD-' + String(101 + auditLogs.length).padStart(5, '0'),
+        fecha: new Date().toISOString().slice(0, 19).replace('T', ' '),
+        usuario: u || 'Desconocido',
+        modulo: 'Autenticación',
+        accion: 'Cuenta bloqueada por seguridad tras 5 intentos fallidos (RF-02)',
+        ip: '192.168.1.15',
+        antes: { intentos_fallidos: 4 },
+        despues: { intentos_fallidos: 5, estado: 'Bloqueado' }
+      });
+      alert('Demasiados intentos fallidos. Cuenta bloqueada por seguridad.');
+    }
+  }
+}
+
+function quickLogin(role) {
+  failedAttempts = 0;
+  enterApp(role);
+}
+
+let patientSelected = false;
+
+function enterApp(role) {
+  currentRole = role;
+  patientSelected = false;
+  currentPatient = 'Paciente en atención';
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('appShell').style.display = 'flex';
+  document.getElementById('roleLabel').textContent = 'Rol: ' + role;
+  document.getElementById('userBadge').textContent = role === 'Paciente'
+    ? 'Paciente: María González (RBAC Activo)'
+    : 'Perfil: ' + role + ' (RBAC Activo)';
+  renderNav();
+}
+
+function logout() {
+  currentRole = null;
+  patientSelected = false;
+  if (lockTimer) clearInterval(lockTimer);
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginView').style.display = 'flex';
+  document.getElementById('loginAlert').style.display = 'none';
+}
+
+// ==================== NAVIGATION BY ROLE ====================
+const MENUS = {
+  SuperDemo: [
+    { id: 'pac_reserva', label: '[Paciente] Reservar Hora 24/7' },
+    { id: 'pac_citas', label: '[Paciente] Mis Citas / Cancelar' },
+    { id: 'sec_agenda', label: '[Secretaria] Calendario Consolidado' },
+    { id: 'sec_agendar', label: '[Secretaria] Agendar en Recepción' },
+    { id: 'sec_bloqueos', label: '[Secretaria] Bloqueos y Boxes' },
+    { id: 'odo_agenda', label: '[Odontólogo] Mi Agenda Diaria' },
+    { id: 'odo_ficha', label: '[Odontólogo] Ficha Clínica Inmutable' },
+    { id: 'odo_odonto', label: '[Odontólogo] Odontograma FDI' },
+    { id: 'adm_users', label: '[Admin] Gestión de Usuarios (RBAC)' },
+    { id: 'adm_audit', label: '[Admin] Bitácora de Auditoría' }
+  ],
+  Paciente: [
+    { id: 'pac_reserva', label: 'Reservar Hora Online (24/7)' },
+    { id: 'pac_citas', label: 'Mis Citas / Cancelar' }
+  ],
+  Secretaria: [
+    { id: 'sec_agenda', label: 'Calendario Consolidado' },
+    { id: 'sec_agendar', label: 'Agendar en Recepción' }
+  ],
+  Odontologo: [
+    { id: 'odo_agenda', label: 'Mi Agenda Diaria' },
+    { id: 'odo_ficha', label: 'Ficha Clínica Inmutable' },
+    { id: 'odo_odonto', label: 'Odontograma FDI (RF-12)' }
+  ],
+  Administrador: [
+    { id: 'adm_users', label: 'Gestión de Usuarios (RBAC)' },
+    { id: 'adm_audit', label: 'Bitácora de Auditoría' },
+    { id: 'adm_anular', label: 'Auditoría / Anular Fichas' },
+    { id: 'sec_bloqueos', label: 'Config. Especialidades/Boxes' }
+  ]
+};
+
+function renderNav() {
+  const list = document.getElementById('navList');
+  list.innerHTML = '';
+  let items = MENUS[currentRole] || [];
+  if (currentRole === 'Odontologo' && !patientSelected) {
+    items = items.filter(it => it.id !== 'odo_ficha' && it.id !== 'odo_odonto');
+  }
+  items.forEach((it, idx) => {
+    const li = document.createElement('li');
+    li.className = 'nav-item' + (idx === 0 ? ' active' : '');
+    li.textContent = it.label;
+    li.onclick = () => {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      li.classList.add('active');
+      loadView(it.id, it.label);
+    };
+    list.appendChild(li);
+  });
+  if (items.length) loadView(items[0].id, items[0].label);
+}
+
+function loadView(viewId, title) {
+  document.getElementById('pageTitle').textContent = title;
+  const c = document.getElementById('mainContent');
+
+  if (viewId === 'pac_reserva') {
+    c.innerHTML = `
+      <div class="card" style="margin-bottom:16px;padding:14px 20px;border-left:4px solid var(--teal);">
+        <h3 style="margin:0;color:var(--navy);">Paciente: María González</h3>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;">RUT: 18.456.789-2 — Portal de Reserva Online 24/7</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Seleccionar Especialidad y Horario</h3>
+          <div class="form-group"><label>Especialidad</label>
+            <select id="pEsp"><option>Endodoncia</option><option>Ortodoncia</option><option>Odontopediatría</option></select>
+          </div>
+          <div class="form-group"><label>Odontólogo</label>
+            <select id="pOdo"><option>Dr. Carlos Pérez</option><option>Dra. Ana Rojas</option></select>
+          </div>
+          <div class="form-group"><label>Fecha</label><input type="date" id="pFecha" value="2026-12-10"></div>
+          <div class="form-group"><label>Bloque Disponible</label>
+            <select id="pHora"><option>09:30</option><option>10:30</option><option>12:00</option><option>15:00</option></select>
+          </div>
+        </div>
+        <div class="card">
+          <h3>2. Datos del Paciente (Validación RUT Módulo 11)</h3>
+          <div id="pacAlert" class="alert"></div>
+          <div class="form-group"><label>Nombre Completo</label><input type="text" id="pNom" value="María González" placeholder="Ej: Camila Vargas"></div>
+          <div class="form-group"><label>RUT Chileno</label><input type="text" id="pRut" value="18.456.789-2" placeholder="Ej: 18.456.789-2"></div>
+          <div class="form-group"><label>Correo Electrónico</label><input type="email" id="pMail" value="maria.gonzalez@correo.cl" placeholder="camila@correo.cl"></div>
+          <div class="form-group"><label>Teléfono</label><input type="tel" id="pTel" value="+56 9 8765 4321" placeholder="Ej: +56 9 1234 5678"></div>
+          <button class="btn btn-primary" onclick="confirmOnlineBooking()">Confirmar Reserva</button>
+        </div>
+      </div>`;
+  } else if (viewId === 'pac_citas') {
+    c.innerHTML = `<div class="card"><h3>Mis Citas Agendadas — María González</h3><table>
+      <tr><th>Fecha</th><th>Hora</th><th>Especialidad</th><th>Odontólogo</th><th>Estado</th><th>Acción</th></tr>
+      ${appointments.map(a => `<tr><td>${formatDateCL(a.fecha)}</td><td>${a.hora}</td><td>${a.especialidad}</td><td>${a.odontologo}</td>
+        <td><span class="badge b-${a.estado.toLowerCase().replace(' ','')}">${a.estado}</span></td>
+        <td><button class="btn btn-red btn-sm" onclick="cancelCita(${a.id})">Cancelar (Enlace)</button></td></tr>`).join('')}
+    </table></div>`;
+  } else if (viewId === 'sec_agenda') {
+    const docSchedule = [
+      { doctor: 'Dr. Carlos Pérez', box: 'Box 1', fecha: '2026-12-09', inicio: '09:00' },
+      { doctor: 'Dra. Ana Rojas', box: 'Box 2', fecha: '2026-12-09', inicio: '09:30' }
+    ];
+    c.innerHTML = `<div class="card"><h3>Doctores y Boxes — Inicio de Agenda (RF-07)</h3><table>
+      <tr><th>Doctor</th><th>Box</th><th>Fecha</th><th>Hora Inicio Agenda</th></tr>
+      ${docSchedule.map(d => `<tr><td><b>${d.doctor}</b></td><td>${d.box}</td><td>${formatDateCL(d.fecha)}</td><td>${d.inicio}</td></tr>`).join('')}
+    </table></div>
+    <div class="card"><h3>Pacientes Agendados — Control de Asistencia</h3><table>
+      <tr><th>ID</th><th>Fecha / Hora</th><th>Paciente</th><th>Estado</th><th>Actualizar Asistencia</th></tr>
+      ${appointments.map(a => `<tr><td>#${a.id}</td><td>${formatDateCL(a.fecha)} ${a.hora}</td><td>${a.paciente}</td>
+        <td><span class="badge b-${a.estado.toLowerCase().replace(' ','')}">${a.estado}</span></td>
+        <td><select onchange="changeStatus(${a.id}, this.value)">
+          <option value="Pendiente" ${a.estado==='Pendiente'?'selected':''}>Pendiente</option>
+          <option value="Asistida" ${a.estado==='Asistida'?'selected':''}>Asistida</option>
+        </select>
+        <button class="btn btn-red" style="padding:3px 8px;font-size:11px;width:auto;margin-left:4px;" onclick="deleteAppointment(${a.id})">Borrar</button></td></tr>`).join('')}
+    </table></div>`;
+  } else if (viewId === 'sec_agendar') {
+    const slots = ['09:00','10:00','11:00','12:00','15:00','16:00','17:00'];
+    const docs = ['Dr. Carlos Pérez', 'Dra. Ana Rojas'];
+    const docSchedules = docs.map(d => {
+      const taken = appointments.filter(a => a.odontologo === d && a.estado !== 'Cancelada').map(a => a.hora);
+      const free = slots.filter(s => !taken.includes(s));
+      return `<tr><td><b>${d}</b></td><td>${taken.length ? taken.join(', ') : 'Sin citas'}</td>
+        <td>${free.map(h => `<button class="btn btn-teal" style="padding:2px 6px;font-size:11px;width:auto;margin:2px;" onclick="document.getElementById('sOdo').value='${d}';syncDoctorBox();document.getElementById('sHora').value='${h}';">${h}</button>`).join('')}</td></tr>`;
+    }).join('');
+    c.innerHTML = `<div class="card"><h3>Agendamiento Presencial / Telefónico (RF-08)</h3>
+      <p style="font-size:13px;color:var(--muted);">Consulta la disponibilidad de los doctores y haz clic en un horario libre para seleccionarlo.</p>
+      <table style="margin-bottom:16px;">
+        <tr><th>Odontólogo</th><th>Horas Ocupadas</th><th>Horarios Disponibles (Clic para elegir)</th></tr>
+        ${docSchedules}
+      </table>
+      <div class="grid-2">
+        <div>
+          <div class="form-group"><label>Nombre</label><input id="sNom" placeholder="Ej: Camila"></div>
+          <div class="form-group"><label>Apellido</label><input id="sApe" placeholder="Ej: Vargas"></div>
+          <div class="form-group"><label>RUT</label><input id="sRut" placeholder="18.456.789-2"></div>
+          <div class="form-group"><label>Teléfono</label><input type="tel" id="sTel" placeholder="+56 9 1234 5678"></div>
+          <div class="form-group"><label>Correo Electrónico</label><input type="email" id="sMail" placeholder="camila@correo.cl"></div>
+        </div>
+        <div>
+          <div class="form-group"><label>Comuna</label><input id="sComuna" placeholder="Ej: Providencia"></div>
+          <div class="form-group"><label>Dirección</label><input id="sDir" placeholder="Ej: Av. Providencia 1234"></div>
+          <div class="form-group"><label>Odontólogo</label><select id="sOdo" onchange="syncDoctorBox()"><option>Dr. Carlos Pérez</option><option>Dra. Ana Rojas</option></select></div>
+          <div class="form-group"><label>Box Dental</label><select id="sBox" disabled><option>Box 1</option><option>Box 2</option><option>Box 3</option></select></div>
+          <div class="form-group"><label>Hora</label><input type="time" id="sHora" value="16:00"></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:auto;" onclick="registerReceptionAppointment()">Registrar Cita y Guardar Ficha</button>
+    </div>
+    <div class="card"><h3>Ficha de Pacientes (Vista Exclusiva Secretaria)</h3>
+      <table>
+        <tr><th>Paciente</th><th>Teléfono</th><th>Correo</th><th>Comuna / Dirección</th><th>Cita</th><th>Acciones</th></tr>
+        ${receptionPatients.map((p, i) => `<tr><td><b>${p.nombre} ${p.apellido}</b><br><small>${p.rut}</small></td><td>${p.telefono}</td><td>${p.correo}</td><td>${p.comuna} — ${p.direccion}</td><td>${p.odontologo} (${p.hora})</td>
+        <td>
+          <button class="btn btn-primary" style="padding:3px 8px;font-size:11px;width:auto;" onclick="editReceptionPatient(${i})">Editar</button>
+          <button class="btn btn-teal" style="padding:3px 8px;font-size:11px;width:auto;margin-left:3px;" onclick="openReceptionCallBox(${i})">Llamar / Cita</button>
+          <button class="btn btn-red" style="padding:3px 8px;font-size:11px;width:auto;margin-left:3px;" onclick="deleteReceptionAppointment(${i})">Borrar Cita</button>
+        </td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Aún no hay fichas registradas en recepción.</td></tr>'}
+      </table>
+      <div id="secCallBox" style="display:none;margin-top:12px;padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;"></div>
+      <div id="emailPreviewBox" style="display:none;margin-top:12px;padding:14px;background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;font-size:13px;"></div>
+    </div>`;
+  } else if (viewId === 'sec_bloqueos') {
+    c.innerHTML = `<div class="grid-2">
+      <div class="card">
+        <h3>1. Bloquear Horario de Odontólogo (Doctor)</h3>
+        <div class="form-group"><label>Odontólogo</label>
+          <select id="bDoc"><option>Dr. Carlos Pérez</option><option>Dra. Ana Rojas</option></select>
+        </div>
+        <div class="form-group"><label>Fecha</label><input type="date" id="bDocFecha" value="2026-12-11"></div>
+        <div class="form-group"><label>Rango Horario</label><input id="bDocHora" value="14:00 - 18:00"></div>
+        <div class="form-group"><label>Motivo</label><input id="bDocMotivo" placeholder="Ej: Permiso administrativo / Congreso"></div>
+        <button class="btn btn-red" style="width:100%;" onclick="addBlock('doc')">Bloquear Doctor</button>
+        <table style="margin-top:14px;">
+          <tr><th>Doctor</th><th>Fecha / Hora</th><th>Motivo</th><th>Acción</th></tr>
+          ${docBlocks.map((b, i) => `<tr><td>${b.recurso}</td><td>${formatDateCL(b.fecha)} (${b.hora})</td><td>${b.motivo}</td><td><button class="btn btn-teal" style="padding:4px 8px;font-size:11px;width:auto;" onclick="removeBlock('doc', ${i})">Desbloquear</button></td></tr>`).join('')}
+        </table>
+      </div>
+      <div class="card">
+        <h3>2. Bloquear Box Dental (Mantención)</h3>
+        <div class="form-group"><label>Box Dental</label>
+          <select id="bBox"><option>Box 1</option><option>Box 2</option><option>Box 3</option></select>
+        </div>
+        <div class="form-group"><label>Fecha</label><input type="date" id="bBoxFecha" value="2026-12-11"></div>
+        <div class="form-group"><label>Rango Horario</label><input id="bBoxHora" value="09:00 - 12:00"></div>
+        <div class="form-group"><label>Motivo</label><input id="bBoxMotivo" placeholder="Ej: Mantención de sillón / Esterilización"></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="addBlock('box')">Bloquear Box Dental</button>
+        <table style="margin-top:14px;">
+          <tr><th>Box</th><th>Fecha / Hora</th><th>Motivo</th><th>Acción</th></tr>
+          ${boxBlocks.map((b, i) => `<tr><td>${b.recurso}</td><td>${formatDateCL(b.fecha)} (${b.hora})</td><td>${b.motivo}</td><td><button class="btn btn-teal" style="padding:4px 8px;font-size:11px;width:auto;" onclick="removeBlock('box', ${i})">Desbloquear</button></td></tr>`).join('')}
+        </table>
+      </div>
+    </div>`;
+  } else if (viewId === 'odo_agenda') {
+    const citasFiltradas = appointments.filter(a => a.odontologo === doctorActivo);
+    c.innerHTML = `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;">Mi Agenda Diaria — ${doctorActivo}</h3>
+        <select onchange="switchDoctor(this.value)" style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;">
+          <option value="Dr. Carlos Pérez" ${doctorActivo==='Dr. Carlos Pérez'?'selected':''}>Dr. Carlos Pérez</option>
+          <option value="Dra. Ana Rojas" ${doctorActivo==='Dra. Ana Rojas'?'selected':''}>Dra. Ana Rojas</option>
+        </select>
+      </div>
+      <table>
+      <tr><th>Hora</th><th>Paciente</th><th>Box</th><th>Confirmación (Estado)</th><th>Atención</th></tr>
+      ${citasFiltradas.map(a => {
+        const i = appointments.indexOf(a);
+        return `<tr><td>${a.hora}</td><td>${a.paciente}</td><td>${a.box}</td>
+        <td><span class="badge b-${a.estado.toLowerCase().replace(' ','')}">${a.estado}</span></td>
+        <td>
+          ${a.estado === 'Atendido'
+            ? `<span class="badge" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">Atención Cerrada / Inmutable</span>
+               <button class="btn btn-primary" style="padding:4px 10px;font-size:11px;width:auto;margin-left:4px;background:#475569;" onclick="openPatientRecord(${i})">Ver Ficha (Solo Lectura)</button>`
+            : `<button class="btn btn-primary" style="padding:4px 10px;font-size:11px;width:auto;" onclick="toggleAtendido(${i})">Marcar Atendido</button>
+               <button class="btn btn-primary" style="padding:4px 10px;font-size:11px;width:auto;margin-left:4px;background:#0f766e;" onclick="openPatientRecord(${i})">Abrir Ficha</button>`}
+        </td></tr>`;
+      }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No hay citas agendadas para este doctor.</td></tr>'}
+    </table></div>`;
+  } else if (viewId === 'odo_ficha') {
+    const patientEvos = evolutions.map((e, i) => ({...e, _idx: i})).filter(e => !e.anulada && (!e.paciente || e.paciente === currentPatient));
+    c.innerHTML = `<div class="grid-2">
+      <div class="card"><h3>Historial Clínico — ${currentPatient}</h3><table>
+        <tr><th>Fecha</th><th>Odontólogo</th><th>Diagnóstico</th><th>Acción</th></tr>
+        ${patientEvos.map(e => `<tr><td>${formatDateCL(e.fecha)}</td><td>${e.odontologo}</td><td>${e.diagnostico}${e.pieza ? ` <small>(Pieza ${e.pieza})</small>` : ''}</td><td>
+          <button class="btn btn-primary" style="padding:4px 8px;font-size:11px;width:auto;" onclick="showEvolutionDetail(${e._idx})">Ver Evolución</button>
+        </td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Sin evoluciones registradas para este paciente.</td></tr>'}
+      </table>
+      <div id="evoDetailBox" style="display:none;margin-top:12px;padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;"></div>
+      </div>
+      <div class="card"><h3>Registrar Nueva Evolución (RF-11) — ${currentPatient}</h3>
+        ${isRecordReadOnly ? '<div class="alert alert-err" style="display:block;margin-bottom:10px;">Modo Solo Lectura: La atención está cerrada e inmutable.</div>' : ''}
+        <div class="form-group"><label>Pieza Dental (FDI)</label><input id="evPieza" ${isRecordReadOnly?'disabled':''} value="${(fichaDrafts[currentPatient]?.pieza)||''}" oninput="saveFichaDraft()" placeholder="Ej: 16, 24 o General"></div>
+        <div class="form-group"><label>Alergias / Patologías Crónicas</label><input id="evAlergias" ${isRecordReadOnly?'disabled':''} value="${(fichaDrafts[currentPatient]?.alergias)||''}" oninput="saveFichaDraft()" placeholder="Ej: Alergia a penicilina / Hipertensión"></div>
+        <div class="form-group"><label>Diagnóstico CIE-10 / Dental</label><input id="evDiag" ${isRecordReadOnly?'disabled':''} value="${(fichaDrafts[currentPatient]?.diag)||''}" oninput="saveFichaDraft()" placeholder="Ej: Gingivitis asociada a placa"></div>
+        <div class="form-group"><label>Procedimiento / Indicaciones</label><textarea id="evProc" rows="2" ${isRecordReadOnly?'disabled':''} oninput="saveFichaDraft()" placeholder="Destartraje supragingival...">${(fichaDrafts[currentPatient]?.proc)||''}</textarea></div>
+        <div class="form-group"><label>Solicitar Exámenes</label><input id="evExamen" ${isRecordReadOnly?'disabled':''} value="${(fichaDrafts[currentPatient]?.examen)||''}" oninput="saveFichaDraft()" placeholder="Ej: Radiografía periapical pieza 16 / Panorámica"></div>
+        <div class="form-group"><label>Recetar Receta Médica</label><textarea id="evReceta" rows="2" ${isRecordReadOnly?'disabled':''} oninput="saveFichaDraft()" placeholder="Ej: Amoxicilina 500mg c/8h por 7 días">${(fichaDrafts[currentPatient]?.receta)||''}</textarea></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${isRecordReadOnly ? '' : '<button class="btn btn-teal" style="width:auto;" onclick="addEvolution()">Guardar Ficha, Examen y Receta</button>'}
+          <button class="btn btn-primary" style="width:auto;" onclick="saveFichaDraft(); loadView('odo_odonto', 'Odontograma FDI (RF-12)')">Ir al Odontograma FDI (Piezas / Tratamiento)</button>
+        </div>
+      </div>
+    </div>`;
+  } else if (viewId === 'odo_odonto') {
+    const upperRight = [18,17,16,15,14,13,12,11];
+    const upperLeft  = [21,22,23,24,25,26,27,28];
+    const lowerRight = [48,47,46,45,44,43,42,41];
+    const lowerLeft  = [31,32,33,34,35,36,37,38];
+
+    const getToothSvg = (fdi, isLower) => {
+      const num = fdi % 10;
+      const flip = isLower ? 'transform="scale(1,-1) translate(0,-40)"' : '';
+      let shape = '';
+      if (num >= 6) {
+        // Molar: corona ancha con cúspides y múltiples raíces
+        shape = `<path class="tooth-fill" d="M7,19 C6,10 10,3 12,3 C14,3 15,12 16,14 C17,12 18,3 20,3 C22,3 26,10 25,19 C28,22 28,33 23,36 C20,37 18,34 16,35 C14,34 12,37 9,36 C4,33 4,22 7,19 Z"/>
+                 <path d="M10,24 Q16,27 22,24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.4"/>`;
+      } else if (num >= 4) {
+        // Premolar: corona mediana y 1-2 raíces
+        shape = `<path class="tooth-fill" d="M9,20 C9,10 12,3 14,3 C16,3 16,11 16,11 C16,11 16,3 18,3 C20,3 23,10 23,20 C26,23 25,34 20,36 C17,37 15,37 12,36 C7,34 6,23 9,20 Z"/>`;
+      } else if (num === 3) {
+        // Canino: raíz larga y cúspide puntiaguda
+        shape = `<path class="tooth-fill" d="M11,20 C11,10 14,2 16,2 C18,2 21,10 21,20 C24,24 23,31 16,37 C9,31 8,24 11,20 Z"/>`;
+      } else {
+        // Incisivo: corona recta y raíz única
+        shape = `<path class="tooth-fill" d="M10,20 C10,10 13,3 16,3 C19,3 22,10 22,20 C24,25 23,35 20,36 L12,36 C9,35 8,25 10,20 Z"/>`;
+      }
+      const xMark = toothStates[fdi] === 'extraccion'
+        ? `<line x1="6" y1="6" x2="26" y2="34" stroke="#ef4444" stroke-width="2.5"/><line x1="26" y1="6" x2="6" y2="34" stroke="#ef4444" stroke-width="2.5"/>`
+        : '';
+      return `<svg viewBox="0 0 32 40"><g ${flip}>${shape}</g>${xMark}</svg>`;
+    };
+
+    const renderTooth = (t, isLower) => `
+      <div class="tooth ${toothStates[t]||''}" onclick="cycleTooth(${t})" title="Pieza ${t}">
+        ${isLower ? `<span>${t}</span>${getToothSvg(t, true)}` : `${getToothSvg(t, false)}<span>${t}</span>`}
+      </div>`;
+
+    c.innerHTML = `<div class="card"><h3>Odontograma Interactivo FDI — ${currentPatient} (RF-12)</h3>
+      <p style="font-size:13px;">Haz clic en una pieza dental para alternar su estado: <b>Sano → Caries (Rojo) → Obturación (Azul) → Corona (Amarillo) → Extracción / Faltante (Negro)</b></p>
+      <div style="text-align:center;font-size:11px;font-weight:700;color:#64748b;margin-top:8px;">ARCADA SUPERIOR</div>
+      <div class="odonto-arch">
+        ${upperRight.map(t => renderTooth(t, false)).join('')}
+        <div class="odonto-sep"></div>
+        ${upperLeft.map(t => renderTooth(t, false)).join('')}
+      </div>
+      <div class="odonto-arch">
+        ${lowerRight.map(t => renderTooth(t, true)).join('')}
+        <div class="odonto-sep"></div>
+        ${lowerLeft.map(t => renderTooth(t, true)).join('')}
+      </div>
+      <div style="text-align:center;font-size:11px;font-weight:700;color:#64748b;margin-bottom:8px;">ARCADA INFERIOR</div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn btn-primary" style="width:auto;" onclick="saveOdontogram()">Guardar Odontograma</button>
+        <button class="btn btn-teal" style="width:auto;" onclick="loadView('odo_ficha', 'Ficha Clínica Inmutable')">Volver a Ficha Clínica</button>
+      </div>
+    </div>`;
+  } else if (viewId === 'adm_anular') {
+    c.innerHTML = `<div class="card"><h3>Auditoría / Anular Fichas Clínicas</h3>
+      <p style="font-size:13px;color:var(--muted);">Las fichas anuladas no se borran físicamente; quedan marcadas como <b>Anulada</b> y se ocultan de las evoluciones activas del odontólogo.</p>
+      <table>
+        <tr><th>Fecha</th><th>Paciente</th><th>Odontólogo</th><th>Diagnóstico</th><th>Estado</th><th>Acción</th></tr>
+        ${evolutions.map((e, i) => `<tr>
+          <td>${formatDateCL(e.fecha)}</td>
+          <td>${e.paciente || 'Paciente General'}</td>
+          <td>${e.odontologo}</td>
+          <td>${e.diagnostico}</td>
+          <td>${e.anulada ? `<span class="badge b-cancelada">Anulada</span><br><small style="color:#991b1b;">${e.motivoAnulacion || ''}</small>` : `<span class="badge b-confirmada">Activa</span>`}</td>
+          <td>${e.anulada ? `<button class="btn btn-teal" style="padding:4px 8px;font-size:11px;width:auto;" onclick="reactivateEvolution(${i})">Reactivar Ficha</button>` : `<button class="btn btn-red" style="padding:4px 8px;font-size:11px;width:auto;" onclick="annulEvolution(${i})">Anular Registro (Requiere Motivo)</button>`}
+          <button class="btn btn-red" style="padding:4px 8px;font-size:11px;width:auto;margin-left:3px;background:#7f1d1d;" onclick="deleteEvolutionAdmin(${i})">Eliminar</button></td>
+        </tr>`).join('')}
+      </table>
+    </div>`;
+  } else if (viewId === 'adm_users') {
+    c.innerHTML = `<div class="card"><h3>Gestión de Usuarios y Perfiles RBAC (RF-14)</h3>
+      <table><tr><th>RUT</th><th>Nombre</th><th>Rol</th><th>Estado</th></tr>
+        <tr><td>11.222.333-4</td><td>Dr. Carlos Pérez</td><td>Odontólogo</td><td><span class="badge b-confirmada">Activo</span></td></tr>
+        <tr><td>15.888.999-1</td><td>Dra. Ana Rojas</td><td>Odontólogo</td><td><span class="badge b-confirmada">Activo</span></td></tr>
+        <tr><td>14.555.666-7</td><td>Camila Torres</td><td>Secretaria</td><td><span class="badge b-confirmada">Activo</span></td></tr>
+      </table></div>`;
+  } else if (viewId === 'adm_audit') {
+    c.innerHTML = `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <h3 style="margin:0;">Bitácora de Auditoría Inmutable Append-Only (RF-15)</h3>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">Solo Lectura · Inmutable</span>
+          <button class="btn btn-teal" style="width:auto;padding:5px 10px;font-size:12px;" onclick="exportAuditCSV()">Exportar CSV</button>
+          <button class="btn btn-primary" style="width:auto;padding:5px 10px;font-size:12px;" onclick="exportAuditPDF()">Exportar PDF</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+        <input id="auditSearch" oninput="filterAuditLogs()" placeholder="Buscar por RUT, usuario o acción..." style="flex:2;min-width:200px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;">
+        <select id="auditMod" onchange="filterAuditLogs()" style="flex:1;min-width:150px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;">
+          <option value="">Todos los Módulos</option>
+          <option value="Ficha Clínica">Ficha Clínica</option>
+          <option value="Agenda">Agenda</option>
+          <option value="Usuarios RBAC">Usuarios RBAC</option>
+          <option value="Autenticación">Autenticación</option>
+        </select>
+        <input type="date" id="auditFrom" onchange="filterAuditLogs()" title="Desde" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;">
+        <input type="date" id="auditTo" onchange="filterAuditLogs()" title="Hasta" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;">
+      </div>
+      <table><thead><tr><th>Fecha/Hora</th><th>Usuario</th><th>Módulo</th><th>Acción</th><th>IP Origen</th><th>Detalle</th></tr></thead>
+      <tbody id="auditTbody">
+      ${renderAuditRows(auditLogs)}
+      </tbody></table>
+      <div id="auditJsonModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:999;align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#fff;border-radius:10px;max-width:540px;width:100%;padding:20px;box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+          <h3 id="auditModalTitle" style="margin-bottom:8px;color:var(--navy);">Detalle Técnico</h3>
+          <p id="auditModalMeta" style="font-size:12px;color:#475569;margin-bottom:10px;"></p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div><b style="font-size:12px;">Antes:</b><pre id="auditModalAntes" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;font-size:11px;overflow:auto;max-height:180px;"></pre></div>
+            <div><b style="font-size:12px;">Después:</b><pre id="auditModalDespues" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;font-size:11px;overflow:auto;max-height:180px;"></pre></div>
+          </div>
+          <div style="text-align:right;margin-top:12px;"><button class="btn btn-primary" style="width:auto;" onclick="closeAuditJson()">Cerrar</button></div>
+        </div>
+      </div>
+    </div>`;
+  }
+}
+
+// ==================== INTERACTIVE HANDLERS ====================
+function startLockTimer() {
+  const box = document.getElementById('lockTimerBox');
+  box.style.display = 'block';
+  let sec = 300;
+  if (lockTimer) clearInterval(lockTimer);
+  lockTimer = setInterval(() => {
+    sec--;
+    const m = String(Math.floor(sec/60)).padStart(2,'0');
+    const s = String(sec%60).padStart(2,'0');
+    const el = document.getElementById('lockSec');
+    if (el) el.textContent = `${m}:${s}`;
+    if (sec <= 0) { clearInterval(lockTimer); alert('Bloqueo de 5 minutos expirado.'); }
+  }, 1000);
+}
+
+function confirmOnlineBooking() {
+  const rut = document.getElementById('pRut').value.trim();
+  const nom = document.getElementById('pNom').value.trim();
+  const tel = document.getElementById('pTel').value.trim();
+  const al = document.getElementById('pacAlert');
+  al.style.display = 'block';
+  if (!tel) {
+    al.className = 'alert alert-err';
+    al.textContent = 'Por favor ingresa tu número de teléfono.';
+    return;
+  }
+  if (!validarRut(rut)) {
+    al.className = 'alert alert-err';
+    al.textContent = 'RUT inválido según algoritmo Módulo 11 (RF-01). Prueba con 18.456.789-2.';
+    return;
+  }
+  appointments.push({
+    id: 100 + appointments.length + 1,
+    fecha: document.getElementById('pFecha').value,
+    hora: document.getElementById('pHora').value,
+    paciente: nom || 'Paciente Web',
+    rut: rut,
+    especialidad: document.getElementById('pEsp').value,
+    odontologo: document.getElementById('pOdo').value,
+    box: 'Box 1 (Automático)',
+    estado: 'Confirmada',
+    token: 'TK-' + Math.floor(1000 + Math.random()*9000)
+  });
+  al.className = 'alert alert-ok';
+  al.textContent = '¡Reserva confirmada! Comprobante y token único enviados a su correo.';
+}
+
+function cancelCita(id) {
+  appointments = appointments.map(a => a.id === id ? {...a, estado: 'Cancelada'} : a);
+  saveState();
+  loadView('pac_citas', 'Mis Citas / Cancelar');
+}
+
+function changeStatus(id, st) {
+  appointments = appointments.map(a => a.id === id ? {...a, estado: st} : a);
+  saveState();
+  loadView('sec_agenda', 'Calendario Consolidado');
+}
+
+function deleteAppointment(id) {
+  if (!confirm('¿Eliminar esta cita agendada?')) return;
+  appointments = appointments.filter(a => a.id !== id);
+  saveState();
+  loadView('sec_agenda', 'Calendario Consolidado');
+}
+
+let doctorActivo = "Dr. Carlos Pérez"; // O cambia por "Dra. Ana Rojas"
+let currentPatient = 'Paciente en atención';
+let isRecordReadOnly = false;
+
+function syncDoctorBox() {
+  const odo = document.getElementById('sOdo');
+  const box = document.getElementById('sBox');
+  if (!odo || !box) return;
+  if (odo.value === 'Dr. Carlos Pérez') box.value = 'Box 1';
+  else if (odo.value === 'Dra. Ana Rojas') box.value = 'Box 2';
+  box.disabled = true;
+}
+
+function registerReceptionAppointment() {
+  const nom = document.getElementById('sNom').value.trim();
+  const ape = document.getElementById('sApe').value.trim();
+  const rut = document.getElementById('sRut').value.trim();
+  const tel = document.getElementById('sTel').value.trim();
+  const mail = document.getElementById('sMail').value.trim();
+  const comuna = document.getElementById('sComuna').value.trim();
+  const dir = document.getElementById('sDir').value.trim();
+  const odo = document.getElementById('sOdo').value;
+  const box = document.getElementById('sBox').value;
+  const hora = document.getElementById('sHora').value || '16:00';
+  if (!nom || !ape || !rut || !tel || !mail || !comuna || !dir) {
+    return alert('Completa todos los datos del paciente (nombre, apellido, RUT, teléfono, correo, comuna y dirección).');
+  }
+  const fullName = `${nom} ${ape}`;
+  const patientObj = { nombre: nom, apellido: ape, rut, telefono: tel, correo: mail, comuna, direccion: dir, odontologo: odo, hora };
+  if (editingPatientIdx !== null) {
+    receptionPatients[editingPatientIdx] = patientObj;
+    editingPatientIdx = null;
+    saveState();
+    alert('Ficha de paciente actualizada y guardada.');
+  } else {
+    receptionPatients.push(patientObj);
+    const newId = appointments.length + 1;
+    const newToken = 'TK-' + Math.floor(1000 + Math.random()*9000);
+    appointments.push({
+      id: newId,
+      fecha: '2026-12-09',
+      hora: hora,
+      paciente: `${fullName} (${rut})`,
+      odontologo: odo,
+      box: box,
+      estado: 'Pendiente',
+      token: newToken,
+      atendido: false
+    });
+    saveState();
+    loadView('sec_agendar', 'Agendar en Recepción');
+    const mailBox = document.getElementById('emailPreviewBox');
+    const link = `https://sonrisasana.cl/cita?id=${newId}&token=${newToken}`;
+    const subject = encodeURIComponent(`Confirmación de Cita - Clínica Sonrisa Sana (${odo} - ${hora})`);
+    const body = encodeURIComponent(`Hola ${fullName},\n\nTu cita ha sido agendada con ${odo} a las ${hora} en ${box}.\n\nPara confirmar o cancelar tu hora, ingresa al siguiente enlace:\n${link}\n\nClínica Odontológica Sonrisa Sana`);
+    const mailtoUrl = `mailto:${encodeURIComponent(mail)}?subject=${subject}&body=${body}`;
+    if (mailBox) {
+      mailBox.style.display = 'block';
+      mailBox.innerHTML = `<h4 style="margin-bottom:6px;color:#1e40af;">✉ Correo Generado para ${mail}</h4>
+        <p><b>Asunto:</b> Tu cita en Clínica «Sonrisa Sana» (${odo} — ${hora})</p>
+        <p style="margin:6px 0;">Hola <b>${fullName}</b>, tu hora ha sido agendada. Usa el siguiente enlace para gestionar tu asistencia:</p>
+        <p style="font-size:11px;color:#475569;word-break:break-all;">Enlace: ${link}</p>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <a class="btn btn-primary" style="width:auto;text-decoration:none;" href="${mailtoUrl}">Abrir en Gmail / Correo</a>
+          <button class="btn btn-teal" style="width:auto;" onclick="patientLinkAction(${newId}, 'Confirmada')">✓ Confirmar Cita (Enlace Paciente)</button>
+          <button class="btn btn-red" style="width:auto;" onclick="patientLinkAction(${newId}, 'Cancelada')">✕ Cancelar Cita (Enlace Paciente)</button>
+        </div>`;
+    }
+    return;
+  }
+  loadView('sec_agendar', 'Agendar en Recepción');
+}
+
+function patientLinkAction(apptId, status) {
+  appointments = appointments.map(a => a.id === apptId ? {...a, estado: status} : a);
+  saveState();
+  alert(`¡Listo! El paciente ha marcado su cita #${apptId} como: ${status}`);
+  loadView('sec_agendar', 'Agendar en Recepción');
+}
+
+function editReceptionPatient(idx) {
+  const p = receptionPatients[idx];
+  if (!p) return;
+  editingPatientIdx = idx;
+  document.getElementById('sNom').value = p.nombre;
+  document.getElementById('sApe').value = p.apellido;
+  document.getElementById('sRut').value = p.rut;
+  document.getElementById('sTel').value = p.telefono;
+  document.getElementById('sMail').value = p.correo;
+  document.getElementById('sComuna').value = p.comuna;
+  document.getElementById('sDir').value = p.direccion;
+  document.getElementById('sOdo').value = p.odontologo;
+  document.getElementById('sHora').value = p.hora;
+  document.getElementById('sNom').focus();
+}
+
+function sendReceptionEmail(idx) {
+  const p = receptionPatients[idx];
+  if (!p) return;
+  alert(`Correo de confirmación enviado a ${p.correo}\n\nPaciente: ${p.nombre} ${p.apellido}\nOdontólogo: ${p.odontologo}\nHora: ${p.hora}`);
+}
+
+function openReceptionCallBox(idx) {
+  const p = receptionPatients[idx];
+  const box = document.getElementById('secCallBox');
+  if (!p || !box) return;
+  const fullPac = `${p.nombre} ${p.apellido} (${p.rut})`;
+  const appt = appointments.find(a => a.paciente === fullPac && a.hora === p.hora) || appointments.find(a => a.paciente === fullPac);
+  const estado = appt ? appt.estado : 'Pendiente';
+  box.style.display = 'block';
+  box.innerHTML = `<h4 style="margin-bottom:6px;color:var(--navy);">Ficha de Llamada — ${p.nombre} ${p.apellido}</h4>
+    <p><b>Teléfono:</b> <a href="tel:${p.telefono}" style="color:#0f766e;font-weight:700;">📞 ${p.telefono}</a> &nbsp;|&nbsp; <b>Correo:</b> ${p.correo}</p>
+    <p><b>Dirección:</b> ${p.comuna} — ${p.direccion}</p>
+    <p><b>Cita:</b> ${p.odontologo} a las ${p.hora} &nbsp;|&nbsp; <b>Estado actual:</b> <span class="badge b-${estado.toLowerCase().replace(' ','')}">${estado}</span></p>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn btn-teal" style="width:auto;" onclick="setReceptionAppointmentStatus(${idx}, 'Confirmada')">✓ Confirmar Hora</button>
+      <button class="btn btn-red" style="width:auto;" onclick="setReceptionAppointmentStatus(${idx}, 'Cancelada')">✕ Cancelar Hora</button>
+    </div>`;
+}
+
+function deleteReceptionAppointment(idx) {
+  const p = receptionPatients[idx];
+  if (!p) return;
+  if (!confirm(`¿Borrar la cita de ${p.nombre} ${p.apellido}?\n(Desaparecerá de recepción y de la agenda del doctor, pero su ficha clínica se mantendrá intacta)`)) return;
+  const fullPac = `${p.nombre} ${p.apellido} (${p.rut})`;
+  appointments = appointments.filter(a => !(a.paciente === fullPac && a.hora === p.hora));
+  receptionPatients.splice(idx, 1);
+  saveState();
+  alert('Cita eliminada de recepción y de la agenda del doctor. La ficha clínica del paciente se mantiene.');
+  loadView('sec_agendar', 'Agendar en Recepción');
+}
+
+function setReceptionAppointmentStatus(idx, status) {
+  const p = receptionPatients[idx];
+  if (!p) return;
+  const fullPac = `${p.nombre} ${p.apellido} (${p.rut})`;
+  appointments = appointments.map(a => (a.paciente === fullPac && a.hora === p.hora) ? {...a, estado: status} : a);
+  saveState();
+  openReceptionCallBox(idx);
+  alert(`Cita de ${p.nombre} ${p.apellido} marcada como: ${status}`);
+}
+
+function switchDoctor(docName) {
+  doctorActivo = docName;
+  currentPatient = 'Paciente en atención';
+  patientSelected = false;
+  renderNav();
+  loadView('odo_agenda', 'Mi Agenda Diaria');
+}
+
+function openPatientRecord(idx) {
+  currentPatient = appointments[idx].paciente;
+  isRecordReadOnly = appointments[idx].estado === 'Atendido';
+  patientSelected = true;
+  renderNav();
+  loadView('odo_ficha', 'Ficha Clínica Inmutable');
+}
+
+function toggleAtendido(idx) {
+  const appt = appointments[idx];
+  if (!appt) return;
+  appt.atendido = !appt.atendido;
+  if (appt.atendido) {
+    appt.estado = 'Atendido';
+    if (!evolutions.some(e => e.paciente === appt.paciente && e.odontologo === appt.odontologo)) {
+      evolutions.push({
+        paciente: appt.paciente,
+        fecha: appt.fecha || '2026-12-09',
+        odontologo: appt.odontologo,
+        diagnostico: 'Atención clínica finalizada',
+        procedimiento: appt.especialidad || 'Control odontológico'
+      });
+    }
+    auditLogs.unshift({
+      id: 'AUD-' + String(101 + auditLogs.length).padStart(5, '0'),
+      fecha: new Date().toISOString().slice(0, 19).replace('T', ' '),
+      usuario: doctorActivo,
+      modulo: 'Agenda',
+      accion: `Cita #${appt.id} (${appt.paciente}) marcada como Atendido`,
+      ip: '192.168.1.24',
+      antes: { estado: 'Confirmada' },
+      despues: { estado: 'Atendido' }
+    });
+    if (currentPatient === appt.paciente) {
+      currentPatient = 'Paciente en atención';
+      patientSelected = false;
+      renderNav();
+    }
+  } else {
+    appt.estado = 'Confirmada';
+  }
+  saveState();
+  loadView('odo_agenda', 'Mi Agenda Diaria');
+}
+
+function showEvolutionDetail(idx) {
+  const e = evolutions[idx];
+  const box = document.getElementById('evoDetailBox');
+  if (!e || !box) return;
+  box.style.display = 'block';
+  box.innerHTML = `<h4 style="margin-bottom:6px;color:var(--navy);">Detalle de Evolución (${formatDateCL(e.fecha)}) — ${e.paciente || currentPatient}</h4>
+    <p><b>Odontólogo:</b> ${e.odontologo}</p>
+    ${e.alergias ? `<p><b>Alergias / Patologías:</b> ${e.alergias}</p>` : ''}
+    ${e.pieza ? `<p><b>Pieza Dental:</b> ${e.pieza}</p>` : ''}
+    <p><b>Diagnóstico:</b> ${e.diagnostico}</p>
+    <p><b>Procedimiento / Indicaciones:</b> ${e.procedimiento}</p>
+    ${e.examen ? `<p><b>Exámenes Solicitados:</b> ${e.examen}</p>` : ''}
+    ${e.receta ? `<p><b>Receta Médica:</b> ${e.receta}</p>` : ''}`;
+}
+
+function saveFichaDraft() {
+  const evPieza = document.getElementById('evPieza');
+  if (!evPieza) return;
+  fichaDrafts[currentPatient] = {
+    pieza: evPieza.value,
+    alergias: document.getElementById('evAlergias').value,
+    diag: document.getElementById('evDiag').value,
+    proc: document.getElementById('evProc').value,
+    examen: document.getElementById('evExamen').value,
+    receta: document.getElementById('evReceta').value
+  };
+}
+
+function saveOdontogram() {
+  saveState();
+  alert('Odontograma FDI guardado en la ficha de ' + currentPatient);
+}
+
+function deleteEvolutionAdmin(idx) {
+  const e = evolutions[idx];
+  if (!e) return;
+  if (!confirm(`¿Eliminar definitivamente la ficha de ${e.paciente || 'Paciente General'}?`)) return;
+  evolutions.splice(idx, 1);
+  auditLogs.unshift({
+    id: 'AUD-' + String(101 + auditLogs.length).padStart(5, '0'),
+    fecha: new Date().toISOString().slice(0, 19).replace('T', ' '),
+    usuario: currentRole || 'Administrador',
+    modulo: 'Ficha Clínica',
+    accion: `Eliminación de ficha (${e.paciente || 'Paciente General'})`,
+    ip: '192.168.1.10',
+    antes: { diagnostico: e.diagnostico },
+    despues: null
+  });
+  saveState();
+  loadView('adm_anular', 'Auditoría / Anular Fichas');
+}
+
+function reactivateEvolution(idx) {
+  const e = evolutions[idx];
+  if (!e) return;
+  if (!confirm(`¿Reactivar la ficha de ${e.paciente || 'Paciente General'}?`)) return;
+  const motivoAnterior = e.motivoAnulacion || '';
+  e.anulada = false;
+  delete e.motivoAnulacion;
+  auditLogs.unshift({
+    id: 'AUD-' + String(101 + auditLogs.length).padStart(5, '0'),
+    fecha: new Date().toISOString().slice(0, 19).replace('T', ' '),
+    usuario: currentRole || 'Administrador',
+    modulo: 'Ficha Clínica',
+    accion: `Reactivación de ficha (${e.paciente || 'Paciente General'})`,
+    ip: '192.168.1.10',
+    antes: { estado: 'Anulada', motivo: motivoAnterior },
+    despues: { estado: 'Activa' }
+  });
+  saveState();
+  alert('Ficha reactivada y registrada en la Bitácora de Auditoría.');
+  loadView('adm_anular', 'Auditoría / Anular Fichas');
+}
+
+function annulEvolution(idx) {
+  const e = evolutions[idx];
+  if (!e) return;
+  const motivo = prompt('Ingresa el motivo obligatorio para anular esta ficha:');
+  if (!motivo || !motivo.trim()) {
+    alert('Debes ingresar un motivo obligatorio para anular el registro.');
+    return;
+  }
+  e.anulada = true;
+  e.motivoAnulacion = motivo.trim();
+  auditLogs.unshift({
+    id: 'AUD-' + String(101 + auditLogs.length).padStart(5, '0'),
+    fecha: new Date().toISOString().slice(0, 19).replace('T', ' '),
+    usuario: currentRole || 'Administrador',
+    modulo: 'Ficha Clínica',
+    accion: `Anulación de ficha (${e.paciente || 'Paciente General'}) — Motivo: ${e.motivoAnulacion}`,
+    ip: '192.168.1.10',
+    antes: { estado: 'Activa', diagnostico: e.diagnostico },
+    despues: { estado: 'Anulada', motivo: e.motivoAnulacion }
+  });
+  saveState();
+  alert('Ficha marcada como Anulada y registrada en la Bitácora de Auditoría.');
+  loadView('adm_anular', 'Auditoría / Anular Fichas');
+}
+
+function deleteEvolution(idx) {
+  if (!confirm('¿Eliminar este diagnóstico / evolución del historial?')) return;
+  evolutions.splice(idx, 1);
+  saveState();
+  loadView('odo_ficha', 'Ficha Clínica Inmutable');
+}
+
+function addEvolution() {
+  const pieza = document.getElementById('evPieza').value.trim();
+  const alergias = document.getElementById('evAlergias').value.trim();
+  const d = document.getElementById('evDiag').value.trim();
+  const p = document.getElementById('evProc').value.trim();
+  const examen = document.getElementById('evExamen').value.trim();
+  const receta = document.getElementById('evReceta').value.trim();
+  if (!d || !p) return alert('Completa diagnóstico y procedimiento.');
+  evolutions.push({ paciente: currentPatient, fecha: '2026-12-09', odontologo: doctorActivo, pieza, alergias, diagnostico: d, procedimiento: p, examen, receta });
+  auditLogs.unshift({
+    id: 'AUD-' + String(101 + auditLogs.length).padStart(5, '0'),
+    fecha: new Date().toISOString().slice(0, 19).replace('T', ' '),
+    usuario: doctorActivo,
+    modulo: 'Ficha Clínica',
+    accion: `Registro de evolución clínica para ${currentPatient}`,
+    ip: '192.168.1.24',
+    antes: null,
+    despues: { paciente: currentPatient, pieza, diagnostico: d }
+  });
+  delete fichaDrafts[currentPatient];
+  saveState();
+  alert(`Ficha clínica guardada para ${currentPatient}.`);
+  loadView('odo_ficha', 'Ficha Clínica Inmutable');
+}
+
+function cycleTooth(num) {
+  if (isRecordReadOnly) return;
+  const order = ['', 'caries', 'obturacion', 'corona', 'extraccion'];
+  const cur = toothStates[num] || '';
+  toothStates[num] = order[(order.indexOf(cur) + 1) % order.length];
+  saveState();
+  loadView('odo_odonto', 'Odontograma FDI (RF-12)');
+}
+
+function getModuleBadge(mod) {
+  const styles = {
+    'Ficha Clínica': 'background:#dbeafe;color:#1e40af;',
+    'Agenda': 'background:#dcfce7;color:#166534;',
+    'Usuarios RBAC': 'background:#f3e8ff;color:#6b21a8;',
+    'Autenticación': 'background:#fee2e2;color:#991b1b;'
+  };
+  return `<span class="badge" style="${styles[mod] || 'background:#f1f5f9;color:#334155;'}">${mod}</span>`;
+}
+
+function renderAuditRows(list) {
+  if (!list.length) return '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No se encontraron registros con los filtros aplicados.</td></tr>';
+  return list.map(l => {
+    const idx = auditLogs.indexOf(l);
+    return `<tr><td>${formatDateCL(l.fecha)}</td><td>${l.usuario}</td><td>${getModuleBadge(l.modulo)}</td><td>${l.accion}</td><td><code>${l.ip || '127.0.0.1'}</code></td><td><button class="btn btn-primary" style="padding:3px 8px;font-size:11px;width:auto;" onclick="showAuditJson(${idx})">Ver JSON</button></td></tr>`;
+  }).join('');
+}
+
+function showAuditJson(idx) {
+  const l = auditLogs[idx];
+  const modal = document.getElementById('auditJsonModal');
+  if (!l || !modal) return;
+  document.getElementById('auditModalTitle').textContent = `Evento ${l.id || 'AUD-00100'}`;
+  document.getElementById('auditModalMeta').textContent = `Timestamp: ${formatDateCL(l.fecha)} | IP Origen: ${l.ip || '127.0.0.1'} | Usuario: ${l.usuario}`;
+  document.getElementById('auditModalAntes').textContent = JSON.stringify(l.antes ?? null, null, 2);
+  document.getElementById('auditModalDespues').textContent = JSON.stringify(l.despues ?? null, null, 2);
+  modal.style.display = 'flex';
+}
+
+function closeAuditJson() {
+  const modal = document.getElementById('auditJsonModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function filterAuditLogs() {
+  const q = (document.getElementById('auditSearch')?.value || '').toLowerCase();
+  const mod = document.getElementById('auditMod')?.value || '';
+  const from = document.getElementById('auditFrom')?.value || '';
+  const to = document.getElementById('auditTo')?.value || '';
+  const tbody = document.getElementById('auditTbody');
+  if (!tbody) return;
+  const filtered = auditLogs.filter(l => {
+    const matchText = !q || l.usuario.toLowerCase().includes(q) || l.accion.toLowerCase().includes(q) || l.modulo.toLowerCase().includes(q);
+    const matchMod = !mod || l.modulo === mod;
+    const logDate = l.fecha.slice(0, 10);
+    const matchFrom = !from || logDate >= from;
+    const matchTo = !to || logDate <= to;
+    return matchText && matchMod && matchFrom && matchTo;
+  });
+  tbody.innerHTML = renderAuditRows(filtered);
+}
+
+function exportAuditCSV() {
+  const rows = [['Fecha/Hora', 'Usuario', 'Módulo', 'Acción'], ...auditLogs.map(l => [formatDateCL(l.fecha), l.usuario, l.modulo, l.accion])];
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'bitacora_auditoria_rf04.csv';
+  a.click();
+}
+
+function exportAuditPDF() {
+  window.print();
+}
+
+function addBlock(type) {
+  if (currentRole !== 'Administrador' && currentRole !== 'SuperDemo') {
+    console.warn("Acceso denegado: solo el administrador puede bloquear horarios.");
+    alert("Acceso denegado: solo el administrador puede bloquear horarios.");
+    return;
+  }
+  if (type === 'doc') {
+    docBlocks.push({
+      recurso: document.getElementById('bDoc').value,
+      fecha: document.getElementById('bDocFecha').value,
+      hora: document.getElementById('bDocHora').value,
+      motivo: document.getElementById('bDocMotivo').value || 'Permiso administrativo'
+    });
+  } else {
+    boxBlocks.push({
+      recurso: document.getElementById('bBox').value,
+      fecha: document.getElementById('bBoxFecha').value,
+      hora: document.getElementById('bBoxHora').value,
+      motivo: document.getElementById('bBoxMotivo').value || 'Mantención'
+    });
+  }
+  saveState();
+  loadView('sec_bloqueos', 'Bloqueos y Boxes');
+}
+
+function removeBlock(type, idx) {
+  if (type === 'doc') docBlocks.splice(idx, 1);
+  else boxBlocks.splice(idx, 1);
+  saveState();
+  loadView('sec_bloqueos', 'Bloqueos y Boxes');
+}
+</script>
+</body>
+</html>
